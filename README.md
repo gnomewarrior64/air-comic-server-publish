@@ -6,6 +6,53 @@ Android 만화 뷰어 앱에서 PC의 만화 파일을 읽을 수 있도록 제�
 
 ## 1. 다운로드
 
+<a href="https://slint.dev/"><img src="docs/MadeWithSlint-logo-whitebg.png" alt="Made with Slint" width="170"></a>
+
+### Rust 버전 (v3.x)
+
+Releases의 **Assets**에서 아래 파일을 선택하세요. 표의 `버전`은 릴리스 번호입니다. 예를 들어 v3.0.0은 `3.0.0`입니다.
+
+| 운영체제 | GUI | CLI |
+|---|---|---|
+| Windows x64 (Intel·AMD) | `air-comic-server-gui.exe` | `air-comic-server-cli.exe` |
+| Windows ARM64 | `air-comic-server-gui-arm64.exe` | `air-comic-server-cli-arm64.exe` |
+| macOS Apple Silicon | `air-comic-server-gui-rust-버전-macos-arm64.zip` | `air-comic-server-cli-rust-버전-macos-arm64.tar.gz` |
+| Linux x64 | — | `air-comic-server-cli-rust-버전-linux-x64.tar.gz` |
+| Linux ARM64 | — | `air-comic-server-cli-rust-버전-linux-arm64.tar.gz` |
+
+**Windows용 Rust 버전**은 GUI, CLI, 기록 이전 도구 중 필요한 EXE 파일만 내려받아 실행합니다. 별도 DLL이나 라이선스 파일은 필요하지 않습니다. GUI는 트레이의 **정보 → 오픈소스 라이선스**, CLI는 `--licenses`, 기록 이전 도구는 **라이선스** 버튼에서 고지문을 확인할 수 있습니다.
+
+Windows용 Rust 서버는 실행파일 옆에 읽기 기록(`history.sqlite3`)과 GUI 설정(`gui.toml`)을 저장합니다. 비밀번호는 Windows 자격 증명 저장소에 보관합니다. 같은 읽기 기록을 사용하려면 GUI와 CLI, 기록 이전 도구를 쓰기 가능한 같은 폴더에 두세요.
+
+### Rust 서버 시작하기
+
+1. Windows에서는 GUI EXE를 실행하세요. Mac에서는 ZIP을 풀고 Air Comic Server.app을 실행하세요. Windows 실행파일은 서명되지 않았고 macOS 앱은 공증되지 않아 OS에서 실행을 제한할 수 있습니다.
+2. 공유할 만화 폴더를 추가하고 **서버 시작**을 누르세요. 같은 네트워크의 Android 앱에 서버의 IP 주소와 포트(기본값 `21002`)를 입력하세요.
+3. 창을 닫아도 서버는 실행됩니다. Windows 트레이나 Mac 메뉴 막대에서 창을 다시 열거나 앱을 종료하세요.
+
+CLI는 Windows에서 아래 첫 번째 예시를 사용하세요. Linux와 macOS에서는 tar.gz를 풀고 두 번째 예시를 사용하세요.
+
+```powershell
+.\air-comic-server-cli.exe -d D:\Comics -p 21002
+```
+
+```bash
+./air-comic-server-cli -d "$HOME/Comics" -p 21002
+```
+
+CLI는 `-d`를 반복해 여러 폴더를 공유할 수 있습니다. GUI와 CLI는 설정을 따로 사용합니다. 공통 비밀번호는 기본값이 비어 있으며 CLI에서는 `AIR_COMIC_PASSWORD` 환경 변수로 지정할 수 있습니다. 비밀번호가 없으면 네트워크에서 서버에 연결할 수 있는 누구나 공유 파일을 열람할 수 있습니다. 신뢰할 수 있는 네트워크에서 사용하세요. UPnP는 기본으로 꺼져 있으며 CLI에서는 `--upnp`로 켭니다.
+
+**Go 읽기 기록 이전**은 Windows x64에서 `air-comic-history-import.exe`를 Rust 서버 옆에 두고 실행하세요. Go 서버를 종료한 뒤 사용자 이름과 기존 Go 서버 폴더를 선택해 미리보기를 확인하고 가져오세요. 설정은 새로 지정해야 합니다. Rust 버전을 업데이트할 때는 앱을 종료하고 기존 `gui.toml`과 `history.sqlite3`를 유지하세요.
+
+## 이전 버전
+
+<details>
+<summary>Go v2.x 다운로드와 사용법 보기</summary>
+
+[Go v2.1.1 다운로드](https://github.com/gnomewarrior64/air-comic-server-publish/releases/tag/v2.1.1)
+
+### 기존 Go 버전
+
 Releases의 **Assets**에서 운영체제와 CPU에 맞는 파일을 내려받고 압축을 풉니다. `Source code` 파일은 실행 프로그램이 아닙니다.
 
 | 운영체제 | CPU | CLI(터미널 실행) | GUI(창으로 실행) |
@@ -147,25 +194,27 @@ cd /volume1/apps/air-comic-server || exit 1
 
 Windows 실행파일에는 배포 인증서 서명이 없고, macOS CLI에는 Apple 공증이 적용되어 있지 않습니다. Linux CLI는 CGO 없이 빌드되어 glibc에 의존하지 않으며, 최소 커널 지원 범위는 사용된 Go 버전을 따릅니다.
 
+## Synology NAS에서 서비스로 실행
+
+DSM 7.4에서 부팅 자동 시작과 비정상 종료 후 자동 재시작을 설정하는 방법은 별도 문서를 참고하세요.
+
+**[Synology DSM 7.4 systemd 서비스 설치 가이드](docs/synology-dsm-7.4-systemd.md)**
+
+</details>
+
 ## 다운로드 무결성 확인
 
 릴리스의 `SHA256SUMS`에는 배포 파일별 SHA-256 값이 있습니다. 다운로드한 파일의 해시와 해당 파일명 행의 값을 비교할 수 있습니다.
 
 ```powershell
 # Windows — 실제 다운로드한 파일명으로 바꾸세요.
-Get-FileHash -Algorithm SHA256 .\air-comic-server-gui_2.1.1_windows_amd64.zip
+Get-FileHash -Algorithm SHA256 .\air-comic-server-gui.exe
 ```
 
 ```bash
 # Linux
-sha256sum air-comic-server-cli_2.1.1_linux_amd64.tar.gz
+sha256sum air-comic-server-cli-rust-3.0.0-linux-x64.tar.gz
 
 # macOS
-shasum -a 256 air-comic-server-cli_2.1.1_darwin_arm64.tar.gz
+shasum -a 256 air-comic-server-cli-rust-3.0.0-macos-arm64.tar.gz
 ```
-
-## Synology NAS에서 서비스로 실행
-
-DSM 7.4에서 부팅 자동 시작과 비정상 종료 후 자동 재시작을 설정하는 방법은 별도 문서를 참고하세요.
-
-**[Synology DSM 7.4 systemd 서비스 설치 가이드](docs/synology-dsm-7.4-systemd.md)**
